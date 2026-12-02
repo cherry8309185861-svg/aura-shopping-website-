@@ -272,7 +272,9 @@ export async function POST(req: NextRequest) {
       await tx.cart.update({ where: { id: cart.id }, data: { couponCode: null } });
 
       return order;
-    });
+    },
+    { maxWait: 10000, timeout: 30000 }
+    );
 
     // Initialize online gateway order when selected
     let gatewaySession: Record<string, unknown> | null = null;
@@ -368,6 +370,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: message.split(":").slice(1).join(":") }, { status: 409 });
     }
     console.error("Checkout error:", err);
-    return NextResponse.json({ error: "Checkout failed. Please try again." }, { status: 500 });
+    const errCode =
+      typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: string }).code)
+        : "";
+    return NextResponse.json(
+      {
+        error: errCode
+          ? `Checkout failed (${errCode}). Please try again.`
+          : "Checkout failed. Please try again.",
+      },
+      { status: 500 }
+    );
   }
 }
