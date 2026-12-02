@@ -65,13 +65,21 @@ export function verifySameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return true; // Non-browser/server-to-server calls without Origin (webhooks verify signatures separately)
   const host = req.headers.get("host");
-  if (!host) return false;
+  const forwardedHost = req.headers.get("x-forwarded-host");
+  if (!host && !forwardedHost) return false;
   try {
     const originHost = new URL(origin).host;
-    return originHost === host;
+    return originHost === host || (Boolean(forwardedHost) && originHost === forwardedHost);
   } catch {
     return false;
   }
+}
+
+export function isHttpsRequest(req: NextRequest): boolean {
+  return (
+    req.nextUrl.protocol === "https:" ||
+    req.headers.get("x-forwarded-proto") === "https"
+  );
 }
 
 // ============================================================================

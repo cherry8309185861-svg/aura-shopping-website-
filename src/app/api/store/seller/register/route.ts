@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createUserSession, hashPassword, USER_COOKIE_NAME } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, getClientIp, verifySameOrigin } from "@/lib/security";
+import { checkRateLimit, getClientIp, isHttpsRequest, verifySameOrigin } from "@/lib/security";
 
 function slugify(text: string): string {
   return text
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
 
     res.cookies.set(USER_COOKIE_NAME, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttpsRequest(req),
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 7,
       path: "/",

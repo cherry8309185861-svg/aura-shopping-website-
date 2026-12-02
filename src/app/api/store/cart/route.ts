@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getHydratedCart, GUEST_CART_COOKIE, resolveOrCreateCart } from "@/lib/cart-server";
 import { prisma } from "@/lib/prisma";
-import { verifySameOrigin } from "@/lib/security";
+import { isHttpsRequest, verifySameOrigin } from "@/lib/security";
 import { cartAddSchema, cartUpdateSchema } from "@/lib/validations";
 
 export async function GET(req: NextRequest) {
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
     if (newGuestToken) {
       res.cookies.set(GUEST_CART_COOKIE, newGuestToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: isHttpsRequest(req),
         sameSite: "lax",
         maxAge: 60 * 60 * 24 * 30,
         path: "/",

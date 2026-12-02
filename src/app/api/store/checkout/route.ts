@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      const orderNumber = `SPS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      const orderNumber = `ORD-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
       const trackingId = `TRK-${orderNumber}`;
       const billingAddr = input.sameAsShipping || !input.billingAddress ? input.shippingAddress : input.billingAddress;
 

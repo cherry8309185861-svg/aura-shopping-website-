@@ -73,6 +73,7 @@ export default function CheckoutPage() {
   const [couponInput, setCouponInput] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
   const [integrations, setIntegrations] = useState({
     razorpayConfigured: false,
@@ -143,6 +144,7 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    setCheckoutError("");
     setSubmitting(true);
     try {
       const res = await fetch("/api/store/checkout", {
@@ -168,7 +170,9 @@ export default function CheckoutPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.error || "Checkout failed.", "error");
+        const errMsg = data.error || "Checkout failed.";
+        setCheckoutError(errMsg);
+        showToast(errMsg, "error");
         return;
       }
 
@@ -700,10 +704,16 @@ export default function CheckoutPage() {
               </div>
             </div>
 
+            {checkoutError && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300">
+                {checkoutError}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg hover:brightness-110 disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 text-xs font-bold uppercase tracking-wider shadow-lg disabled:opacity-50"
             >
               <Lock className="w-4 h-4" />
               <span>{submitting ? "Placing Order..." : "Confirm & Place Order"}</span>
